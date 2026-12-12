@@ -243,7 +243,8 @@ export interface Token {
  *  module note and `caveats()`. Multi-word headwords ("terima kasih") are
  *  matched greedily: a two-word window is tried before each single word. */
 export function lookupPhrase(data: KamusData, text: string): Token[] {
-  const re = /[a-zA-ZéèêÉÈÊ]+/g;
+  // Match decomposed vowels without changing the original token offsets.
+  const re = /(?:e[\u0300-\u0302]|[a-zéèê])+/gi;
   const words: { raw: string; index: number }[] = [];
   for (const m of text.matchAll(re)) words.push({ raw: m[0], index: m.index! });
 

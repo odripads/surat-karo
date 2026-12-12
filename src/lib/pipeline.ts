@@ -54,7 +54,9 @@ export interface Passthrough {
 /** e/é overrides: map from WordPart.id to a map of e-position → reading. */
 export type Overrides = Map<string, Map<number, 'pepet' | 'taling'>>;
 
-const WORD_RE = /[a-zA-ZéèêĕəÉÈÊ]+/g;
+// Keep decomposed accents with their e until normalizeLatin runs. Normalizing
+// the entire input would also change text that should pass through untouched.
+const WORD_RE = /(?:e[\u0300-\u0302\u0306]|[a-zéèêĕə])+/gi;
 
 /** Split raw input into convertible parts and passthrough segments.
  *  Words are whitespace/hyphen-separated; hyphens and punctuation pass through. */

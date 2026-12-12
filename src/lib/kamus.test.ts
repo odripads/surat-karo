@@ -141,3 +141,13 @@ test('licensed kamus-2001 layer: rumah resolves to jabu with page citation', () 
   // open-lexicon fallback survives the merge
   assert.ok(lookup(merged, 'terima kasih'));
 });
+
+test('phrase lookup keeps decomposed accents in the word and preserves source text', () => {
+  const data = { ...kamus, entries: new Map([['café', kamus.entries.get('makan')!]]) };
+  const input = 'CAFE\u0301, makan!';
+  const tokens = lookupPhrase(data, input);
+  assert.equal(tokens.map(t => t.raw).join(''), input);
+  assert.equal(tokens[0].raw, 'CAFE\u0301');
+  assert.deepEqual(tokens[0].entry, lookupSmart(data, 'café'));
+  assert.ok(tokens[0].entry);
+});
