@@ -37,3 +37,18 @@ test('unconvertible token passes through with error', () => {
   const out = convert('man 123', noOv, S);
   assert.equal(out.text, 'ᯔᯉ᯳ 123');
 });
+
+test('decomposed vowels and uppercase schwas stay in the same word', () => {
+  for (const vowel of ['é', 'è', 'ê', 'ĕ', 'ə']) {
+    const typed = vowel.toUpperCase().normalize('NFD');
+    assert.deepEqual(convert(`m${typed}na!`, noOv, S), convert(`m${vowel}na!`, noOv, S));
+  }
+  assert.equal(convert('e\u0301da, MĔ MƏ', noOv, S).text, 'ᯀᯩᯑ, ᯔᯧ ᯔᯧ');
+});
+
+test('equivalent spellings share occurrence numbering and keep independent overrides', () => {
+  const ov: Overrides = new Map([['éda#1', new Map([[0, 'pepet']])]]);
+  const out = convert('éda-e\u0301da', ov, S);
+  assert.deepEqual(out.words.map(w => w.id), ['éda#0', 'éda#1']);
+  assert.equal(out.text, 'ᯀᯩᯑ-ᯀᯧᯑ');
+});
